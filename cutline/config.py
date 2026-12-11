@@ -22,6 +22,9 @@ class Settings:
     llm_base_url: str = ""
     llm_api_key: str = field(default="", repr=False)
     llm_format: str = "json_schema"
+    rag_enabled: bool = True
+    rag_embeddings: bool = False
+    rag_embedding_model: str = ""
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -41,4 +44,8 @@ class Settings:
             llm_base_url=base_url or ("https://api.openai.com/v1" if key else ""),
             llm_api_key=key,
             llm_format=os.getenv("CUTLINE_LLM_FORMAT", "json_schema"),
+            rag_enabled=os.getenv("CUTLINE_RAG_ENABLED", "true").lower() in {"1", "true", "yes"},
+            rag_embeddings=os.getenv("CUTLINE_RAG_EMBEDDINGS", "false").lower()
+            in {"1", "true", "yes"},
+            rag_embedding_model=os.getenv("CUTLINE_RAG_EMBEDDING_MODEL", ""),
         )
