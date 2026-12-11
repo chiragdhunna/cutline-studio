@@ -14,6 +14,7 @@ from cutline.config import DEMO, Settings
 from cutline.media import MediaError
 from cutline.models import EditOptions
 from cutline.planner import plan_edit
+from cutline.rag import RagStore
 from cutline.render import diagnostic, render
 
 LOGGER = logging.getLogger(__name__)
@@ -116,11 +117,20 @@ def run_job(
 ) -> dict:
     analysis = analyze(source, directory, settings, sample=sample, progress=progress)
     progress("planning", 70)
-    plan = plan_edit(analysis, options, settings)
+    rag_store = RagStore(settings.data_dir, settings)
+    rag_store.initialize()
+    plan = plan_edit(
+        analysis,
+        options,
+        settings,
+        rag_store=rag_store,
+        job_id=directory.name,
+    )
     (directory / "analysis.json").write_text(analysis.model_dump_json(indent=2), encoding="utf-8")
     (directory / "plan.json").write_text(plan.model_dump_json(indent=2), encoding="utf-8")
     progress("rendering", 85)
     render(source, directory, analysis.media, options, plan)
+    rag_store.index_memory(directory.name, options, plan)
     return {
         "planner": plan.planner,
         "model": plan.model,

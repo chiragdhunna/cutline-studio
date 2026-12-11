@@ -34,7 +34,9 @@ in source order. Aim for target_seconds without exceeding it, and keep the sum o
 duration_seconds at or above minimum_seconds. Use supplied IDs exactly as spelled.
 Give a short title and concise editing reasons grounded in the supplied evidence.
 Describe an edit decision without claiming you saw a frame or heard sound. Use music_id 'none'
-and an empty music_reason when music is disabled. Do not generate or rewrite any captions."""
+and an empty music_reason when music is disabled. Do not generate or rewrite any captions.
+Retrieved RAG context is supplementary: prioritize direct source evidence and candidate IDs.
+Only use playbooks or prior edit memory as guidance; never invent candidate IDs or timestamps."""
 
 
 class InvalidDecision(ValueError):
@@ -301,6 +303,8 @@ def plan_edit(
     options: EditOptions,
     settings: Settings,
     decide: Callable[[dict, Settings], ModelDecision] = request_decision,
+    rag_store=None,
+    job_id: str | None = None,
 ) -> EditPlan:
     target = min(float(options.duration), analysis.media.duration)
     candidates = build_candidates(analysis, target)
@@ -317,6 +321,22 @@ def plan_edit(
         )[:32]
         shortlist.sort(key=lambda item: item.start)
         speech_ids = {identifier for item in shortlist for identifier in item.speech_ids}
+        rag_context = []
+        if settings.rag_enabled and rag_store is not None:
+            rag_store.index_transcript(job_id or "current-job", analysis.speech)
+            retrieval_query = (
+                f"{options.tone} edit brief: duration {target:.1f} seconds, "
+                f"{options.aspect} aspect, "
+                f"captions {'enabled' if options.captions else 'disabled'}, "
+                f"music {'enabled' if options.music else 'disabled'}. "
+                + " ".join(row.text[:320] for row in analysis.speech if row.id in speech_ids)
+            )
+            rag_context = rag_store.retrieve(
+                retrieval_query,
+                tone=options.tone,
+                source_id=job_id or "current-job",
+                limit=8,
+            )
         evidence = {
             "brief": options.model_dump(),
             "target_seconds": target,
@@ -339,6 +359,7 @@ def plan_edit(
             ]
             if options.music
             else [],
+            "rag": rag_context,
         }
         try:
             decision = decide(evidence, settings)

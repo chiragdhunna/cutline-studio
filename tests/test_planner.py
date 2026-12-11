@@ -7,6 +7,7 @@ import pytest
 from cutline.config import Settings
 from cutline.models import Analysis, EditOptions, ModelDecision, Selection
 from cutline.planner import build_candidates, plan_edit, request_decision
+from cutline.rag import RagStore
 
 
 @pytest.fixture
@@ -72,6 +73,31 @@ def test_llm_chooses_only_supplied_evidence_and_cannot_rewrite_captions(analysis
     assert result.model == "test-model"
     assert result.duration == 10
     assert result.captions[0].speech_id == "T001"
+
+
+def test_llm_evidence_includes_rag_context(analysis, tmp_path):
+    store = RagStore(tmp_path, Settings(rag_enabled=True))
+    store.initialize()
+
+    def respond(evidence, _):
+        assert evidence["rag"]
+        assert any(row["corpus"] == "playbook" for row in evidence["rag"])
+        return decision("C002", "C004")
+
+    settings = replace(
+        Settings(rag_enabled=True),
+        llm_base_url="http://local/v1",
+        llm_model="test-model",
+    )
+    result = plan_edit(
+        analysis,
+        EditOptions(),
+        settings,
+        respond,
+        rag_store=store,
+        job_id="job-rag",
+    )
+    assert result.planner == "llm"
 
 
 @pytest.mark.parametrize(
