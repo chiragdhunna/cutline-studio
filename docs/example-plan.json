@@ -1,0 +1,63 @@
+{
+  "title": "Climbing Silence",
+  "clips": [
+    {
+      "candidate_id": "C001",
+      "source_start": 0.0,
+      "source_end": 7.2,
+      "output_start": 0.0,
+      "output_end": 7.2,
+      "scene_id": "S001",
+      "speech_ids": [
+        "T001"
+      ],
+      "reason": "Captures the quiet moment at the start of the climb, aligning with the target duration of 15 seconds."
+    },
+    {
+      "candidate_id": "C002",
+      "source_start": 7.2,
+      "source_end": 14.133,
+      "output_start": 7.2,
+      "output_end": 14.133,
+      "scene_id": "S002",
+      "speech_ids": [
+        "T002"
+      ],
+      "reason": "Favorable speech and motion, with a duration of 6.93 seconds, which is within the target range."
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.43,
+      "end": 3.57,
+      "text": "The best part of this climb is the moment the road goes",
+      "speech_id": "T001"
+    },
+    {
+      "start": 3.57,
+      "end": 3.95,
+      "text": "quiet.",
+      "speech_id": "T001"
+    },
+    {
+      "start": 7.65,
+      "end": 9.11,
+      "text": "We left before sunrise,",
+      "speech_id": "T002"
+    },
+    {
+      "start": 9.77,
+      "end": 12.53,
+      "text": "with one bottle and no idea how cold it was.",
+      "speech_id": "T002"
+    }
+  ],
+  "duration": 14.133,
+  "music_id": "ridge-light",
+  "music_name": "Ridge Light",
+  "music_reason": "The music aligns with the cinematic tone and energy level of the selected clips.",
+  "planner": "llm",
+  "model": "qwen2.5-1.5b",
+  "prompt_version": "cutline-edit-v3",
+  "fallback_reason": null
+}
