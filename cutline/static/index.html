@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An AI video editing workspace for finding, captioning and exporting the best cuts.">
+  <meta name="theme-color" content="#f8f7f4">
+  <title>Cutline Studio</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="module" src="/static/studio.js"></script>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.65"/><circle cx="6" cy="18" r="2.65"/><path d="m8 8 12 12M8 16l12-12m-8 8 2 2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14m8-14v14M3 10h5m8 0h5M3 14h5m8 0h5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path class="fill" d="M8 4.75v14.5a.75.75 0 0 0 1.16.63l11-7.25a.75.75 0 0 0 0-1.26l-11-7.25A.75.75 0 0 0 8 4.75Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3Zm13 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3Zm13 1 4 4m0-4-4 4"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h10m4 0h2"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 13.9 9l5.6 2-5.6 2-1.9 5.5-2-5.5-5.5-2L10 9l2-5.5Zm7 11.5v5m-2.5-2.5h5M5 3v4M3 5h4"/></symbol>
+    <symbol id="i-land" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/></symbol>
+    <symbol id="i-vertical" viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="18" rx="2"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="i-caption" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10H7v4h3m7-4h-3v4h3"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="15" rx="3" ry="2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4 2.3c-1.4.8-1.5 1.2-1.5 2.2m0 3h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m-4-4 4 4 4-4M5 17v3h14v-3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="wordmark" href="/" aria-label="Cutline Studio home"><span class="mark"><svg><use href="#i-cut"/></svg></span><span>Cutline<span class="brand-suffix"> Studio</span></span></a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <button class="nav-button current" type="button" data-view="workspace" aria-current="page">Workspace</button>
+        <button class="nav-button" type="button" data-view="history">Recent edits</button>
+      </nav>
+      <div class="top-actions"><span class="mode" id="system-mode"><span></span> Local mode</span><button class="icon-button help" id="help" type="button" aria-label="How Cutline works"><svg><use href="#i-help"/></svg></button></div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="workspace" aria-labelledby="workspace-title">
+      <div class="page-heading">
+        <div><h1 id="workspace-title">Video workspace</h1><p>Turn raw footage into a finished cut with AI.</p></div>
+        <button class="button secondary" id="upload" type="button"><svg><use href="#i-upload"/></svg> Upload video</button>
+        <input id="file" type="file" accept=".mp4,.mov,.m4v,.webm,.mkv,.avi" hidden>
+      </div>
+      <div class="layout">
+        <div class="main-column">
+          <section class="panel viewer" aria-labelledby="source-name" id="dropzone">
+            <div class="panel-header source-header">
+              <span class="media-icon"><svg><use href="#i-video"/></svg></span>
+              <div class="source-heading"><h2 id="source-name">Alpine Descent.mp4</h2><p id="source-meta">00:28 <span>·</span> 960 × 540 <span>·</span> Source footage</p></div>
+              <button type="button" class="plain-button" id="load-demo"><svg><use href="#i-video"/></svg> Use sample</button>
+            </div>
+            <div class="player" id="player">
+              <video id="video" src="/static/demo/alpine-descent.mp4" poster="/static/demo/shot-1.jpg" playsinline preload="metadata" aria-label="Source video preview"></video>
+              <button class="large-play" id="big-play" type="button" aria-label="Play video"><svg><use href="#i-play"/></svg></button>
+              <p class="preview-message" id="preview-message" hidden></p>
+              <div class="player-controls">
+                <input class="seek" aria-label="Seek video" id="seek" type="range" min="0" max="28" value="0" step="0.01">
+                <div class="control-row">
+                  <button class="icon-button" id="play" type="button" aria-label="Play video"><svg><use href="#i-play"/></svg></button>
+                  <span class="time"><span id="current-time">00:00</span> <span>/</span> <span id="video-length">00:28</span></span>
+                  <span class="control-spacer"></span>
+                  <button class="icon-button" id="mute" type="button" aria-label="Mute video"><svg><use href="#i-volume"/></svg></button>
+                  <button class="icon-button" id="full" type="button" aria-label="Fullscreen preview"><svg><use href="#i-full"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel timeline" aria-labelledby="timeline-title">
+            <div class="panel-header timeline-header">
+              <div class="heading-with-icon"><svg><use href="#i-layers"/></svg><h2 id="timeline-title">Source timeline</h2></div>
+              <span class="count" id="scene-count">4 scenes</span>
+            </div>
+            <div class="timeline-content" id="timeline-content"></div>
+          </section>
+
+          <section id="result" class="panel result" aria-labelledby="result-title" hidden>
+            <div class="panel-header result-heading"><span class="media-icon success"><svg><use href="#i-check"/></svg></span><div><h2 id="result-title">Export ready</h2><p id="result-detail"></p></div></div>
+            <div class="result-actions">
+              <button class="button secondary" id="view-export" type="button"><svg><use href="#i-play"/></svg> Preview edit</button>
+              <a class="button primary" id="download-edit"><svg><use href="#i-download"/></svg> Download MP4</a>
+            </div>
+            <div class="result-tabs" role="tablist" aria-label="Edit evidence">
+              <button id="highlights-tab" type="button" role="tab" aria-controls="evidence-content" aria-selected="true" data-tab="highlights">Highlights</button>
+              <button id="transcript-tab" type="button" role="tab" aria-controls="evidence-content" aria-selected="false" data-tab="transcript" tabindex="-1">Transcript</button>
+              <button id="details-tab" type="button" role="tab" aria-controls="evidence-content" aria-selected="false" data-tab="details" tabindex="-1">Details</button>
+            </div>
+            <div class="evidence-content" id="evidence-content" role="tabpanel" aria-labelledby="highlights-tab"></div>
+            <div class="result-links"><a id="download-captions" hidden>Download SRT</a><a id="download-plan">Edit plan JSON</a><a id="download-analysis">Analysis JSON</a></div>
+          </section>
+        </div>
+
+        <aside class="side-column" aria-label="Edit controls">
+          <section class="panel settings" aria-labelledby="settings-title">
+            <div class="panel-header settings-header"><div class="heading-with-icon"><svg><use href="#i-sliders"/></svg><h2 id="settings-title">Edit settings</h2></div></div>
+            <form id="edit-form">
+              <fieldset>
+                <legend>Target duration</legend>
+                <div class="segments">
+                  <label><input name="duration" type="radio" value="15" checked><span>15 sec</span></label>
+                  <label><input name="duration" type="radio" value="30"><span>30 sec</span></label>
+                  <label><input name="duration" type="radio" value="60"><span>60 sec</span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Aspect ratio</legend>
+                <div class="aspects">
+                  <label><input name="aspect" type="radio" value="landscape" checked><span><svg><use href="#i-land"/></svg> 16:9</span><span class="sr-only">Landscape</span></label>
+                  <label><input name="aspect" type="radio" value="portrait"><span><svg><use href="#i-vertical"/></svg> 9:16</span><span class="sr-only">Portrait</span></label>
+                  <label><input name="aspect" type="radio" value="square"><span><svg><use href="#i-square"/></svg> 1:1</span><span class="sr-only">Square</span></label>
+                </div>
+              </fieldset>
+              <div class="tone"><label for="tone">Creative direction</label><div class="select"><svg><use href="#i-spark"/></svg><select name="tone" id="tone"><option value="cinematic">Cinematic</option><option value="energetic">Energetic</option><option value="minimal">Minimal</option></select><svg><use href="#i-chevron"/></svg></div></div>
+              <div class="switches">
+                <label class="switch-row" for="captions"><span class="switch-icon"><svg><use href="#i-caption"/></svg></span><span class="switch-copy"><strong>Auto captions</strong><small>Timed to the original speech</small></span><input type="checkbox" name="captions" id="captions" role="switch" checked><span class="switch" aria-hidden="true"></span></label>
+                <label class="switch-row" for="music"><span class="switch-icon"><svg><use href="#i-music"/></svg></span><span class="switch-copy"><strong>Music matching</strong><small>Match tone and audio energy</small></span><input type="checkbox" name="music" id="music" role="switch" checked><span class="switch" aria-hidden="true"></span></label>
+              </div>
+              <button class="button primary generate" type="submit" id="generate"><svg><use href="#i-spark"/></svg><span>Generate edit</span><svg class="end-icon"><use href="#i-arrow"/></svg></button>
+            </form>
+          </section>
+          <section class="panel pipeline" aria-labelledby="pipeline-title">
+            <div class="panel-header pipeline-header"><div class="heading-with-icon"><svg><use href="#i-wave"/></svg><h2 id="pipeline-title">Processing pipeline</h2></div><span class="pipeline-status" id="pipeline-status" role="status">Ready</span></div>
+            <div class="pipeline-content">
+              <progress id="progress" max="100" value="0" aria-label="Edit progress" hidden></progress>
+              <ol id="stages" class="stages">
+                <li data-stage="scenes"><span></span><div>Scene detection<small>OpenCV</small></div></li>
+                <li data-stage="audio"><span></span><div>Audio analysis<small>Librosa</small></div></li>
+                <li data-stage="speech"><span></span><div>Transcription<small>Whisper</small></div></li>
+                <li data-stage="planning"><span></span><div>Creative planning<small id="planner-name">Local planner</small></div></li>
+                <li data-stage="rendering"><span></span><div>Video render<small>FFmpeg</small></div></li>
+              </ol>
+              <p class="error" id="error" role="alert" hidden></p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="history" aria-labelledby="history-title" hidden>
+      <div class="page-heading"><div><h1 id="history-title">Recent edits</h1><p>Open job evidence and download previous exports.</p></div><button class="button secondary" type="button" data-view="workspace"><svg><use href="#i-arrow"/></svg> Back to workspace</button></div>
+      <div class="panel history-panel" id="history-list" aria-live="polite"></div>
+    </section>
+  </main>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-top"><h2 id="help-title">How Cutline works</h2><form method="dialog"><button class="icon-button" aria-label="Close help"><svg><use href="#i-close"/></svg></button></form></div>
+    <p>Upload footage or use the sample. Set the length, format and creative direction, then generate an edit.</p>
+    <p>Cutline detects scenes, extracts audio features and transcribes speech. The planner selects timed highlights and a music bed. FFmpeg creates the downloadable MP4.</p>
+    <p id="provider-explanation">Local planning runs on your machine.</p>
+  </dialog>
+</body>
+</html>

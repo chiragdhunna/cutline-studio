@@ -1,0 +1,26 @@
+[
+  {
+    "id": "T001",
+    "start": 0.65,
+    "end": 4.96,
+    "text": "The best part of this climb is the moment the road goes quiet."
+  },
+  {
+    "id": "T002",
+    "start": 7.65,
+    "end": 13.53,
+    "text": "We left before sunrise, with one bottle and no idea how cold it was."
+  },
+  {
+    "id": "T003",
+    "start": 14.65,
+    "end": 19.66,
+    "text": "After the last switchback, the whole valley opened up beneath us."
+  },
+  {
+    "id": "T004",
+    "start": 21.65,
+    "end": 26.2,
+    "text": "On the descent, all I could hear was the wind and the freewheel."
+  }
+]
