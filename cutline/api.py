@@ -21,6 +21,7 @@ ARTIFACTS = {
     "captions.srt": ("application/x-subrip", "Cutline-captions.srt"),
     "plan.json": ("application/json", "Cutline-edit-plan.json"),
     "analysis.json": ("application/json", "Cutline-analysis.json"),
+    "agentic-report.json": ("application/json", "Cutline-agentic-report.json"),
 }
 
 
@@ -82,6 +83,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "ffmpeg": bool(shutil.which("ffmpeg") and shutil.which("ffprobe")),
             "planner": "llm" if settings.llm_base_url else "local",
             "model": settings.llm_model if settings.llm_base_url else None,
+            "agentic_enabled": settings.agentic_enabled,
+            "agentic_mode": settings.agentic_mode if settings.agentic_enabled else None,
+            "agentic_max_iterations": settings.agentic_max_iterations,
             "max_upload_mb": settings.max_upload_mb,
             "max_video_seconds": settings.max_video_seconds,
         }

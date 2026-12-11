@@ -221,8 +221,11 @@ function setTab(tab) {
     const details = element('dl', 'details');
     const {audio, transcription_source, warnings} = state.analysis;
     const {planner, model, prompt_version, fallback_reason, music_name, music_reason} = state.plan;
+    const agentic = state.job.metrics?.agentic;
     const values = {
       Planner: planner === 'llm' ? model : 'Local evidence ranker',
+      'Agentic mode': agentic?.enabled ? `${agentic.mode || 'mvp'} (${agentic.attempts || 0} attempts)` : 'Disabled',
+      'Agentic quality': typeof agentic?.final_quality === 'number' ? `${Math.round(agentic.final_quality * 100)}%` : undefined,
       Transcription: {whisper: 'Whisper', 'demo-reference': 'Sample reference transcript', silent: 'Silent source', unavailable: 'Whisper unavailable'}[transcription_source],
       Music: [music_name, music_reason].filter(Boolean).join(' · '),
       'Source tempo estimate': audio.tempo_bpm ? `${audio.tempo_bpm} BPM` : 'Insufficient rhythmic evidence',

@@ -1,76 +1,68 @@
 # Cutline Studio
 
-Cutline turns raw footage into a captioned highlight reel. Choose a target length, aspect ratio, and creative direction, then inspect the evidence behind each selected clip and download the finished edit. [Original workflow diagram](docs/input-workflow.svg)
+Cutline Studio is an evidence-grounded AI video editing workspace that turns raw footage into captioned highlight reels with verifiable planning artifacts.
 
 ![Cutline Studio showing the sample preview, source timeline and edit settings](docs/studio.png)
 
-The included example is a 14.1-second square edit generated from the sample uploaded as raw footage. [Play the export](docs/example-edit.mp4) · [Inspect the Qwen edit plan](docs/example-plan.json)
+The repository includes:
+- A browser workspace for uploads, review, and artifact download
+- A FastAPI backend with SQLite-backed job orchestration
+- Multimodal analysis (visual cuts, audio dynamics, speech)
+- Deterministic + LLM planning modes
+- Optional local RAG retrieval
+- Agentic orchestration with two practical scopes: MVP and v1
 
-## Run locally
+## Core Capabilities
 
-Install uv and FFmpeg. Put `ffmpeg` and `ffprobe` on `PATH` and use a build with `libx264` and `libass` for H.264 and burned-in captions. [uv](https://docs.astral.sh/uv/) · [FFmpeg](https://ffmpeg.org/download.html)
+1. Multimodal evidence pipeline
+- OpenCV scene boundaries and motion estimates
+- Librosa tempo and waveform/energy analysis
+- Whisper-based speech + word timestamps (optional extra)
+
+2. Controlled planning
+- Local deterministic planner by default
+- LLM planning through OpenAI-compatible chat completions
+- Strict output validation (IDs, duration budget, overlap checks)
+
+3. Agentic AI orchestration (new)
+- MVP scope: planner + critic retry loop
+- v1 scope: retriever + planner + critic loop with guidance feedback
+- Attempt tracing with quality metrics and selected iteration
+- Downloadable agent report artifact: agentic-report.json
+
+4. RAG and memory
+- Playbook corpus, transcript chunks, and completed edit memory
+- Lexical retrieval by default
+- Optional semantic reranking with /embeddings
+
+## Quick Start
+
+Install uv and FFmpeg/FFprobe, then run:
 
 ```sh
 uv sync --frozen --python 3.12 --extra whisper
 uv run --frozen --extra whisper uvicorn cutline.api:app --host 127.0.0.1 --port 8765
 ```
 
-Open [the studio](http://127.0.0.1:8765) and select **Generate edit** to try the included 28-second sample. The sample uses a reference transcript. Upload an MP4, MOV, M4V, WebM, MKV, or AVI to run Whisper on your own footage. Whisper downloads the configured model on first use. Change models, input limits, and the data directory through [.env.example](.env.example).
+Open http://127.0.0.1:8765.
 
-### Enable LLM planning
+Use the sample workflow first, then upload your own MP4, MOV, M4V, WebM, MKV, or AVI.
 
-Cutline starts with a deterministic planner. To use OpenAI, put `OPENAI_API_KEY` in the environment or a local `.env` file. `CUTLINE_LLM_MODEL` defaults to `gpt-4o-mini`. The adapter uses the Chat Completions API with a strict schema. [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+## Configuration
 
-For a local model, run an OpenAI-compatible server and configure its model name and `/v1` base URL. This example uses Qwen on llama.cpp. [Qwen model card and setup](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF)
+See [.env.example](.env.example) for all settings.
 
-```sh
-llama-server -hf Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M --alias qwen2.5-1.5b --host 127.0.0.1 --port 18081 -c 8192 --parallel 1
-```
+### LLM planning
 
 ```dotenv
-CUTLINE_LLM_BASE_URL=http://127.0.0.1:18081/v1
-CUTLINE_LLM_MODEL=qwen2.5-1.5b
-CUTLINE_LLM_FORMAT=json_schema
+# OPENAI_API_KEY=
+# CUTLINE_LLM_API_KEY=
+# CUTLINE_LLM_MODEL=gpt-4o-mini
+# CUTLINE_LLM_BASE_URL=https://api.openai.com/v1
+# CUTLINE_LLM_FORMAT=json_schema
 ```
 
-Use `CUTLINE_LLM_API_KEY` if your server requires a token. If a compatible endpoint supports JSON mode only, set `CUTLINE_LLM_FORMAT=json_object`. Cutline validates the response in both modes and records why it switched to local planning when the model response or service fails.
-
-### Container
-
-```sh
-docker build -t cutline-studio .
-docker run --rm -p 127.0.0.1:8765:8000 -v cutline-data:/app/.cutline cutline-studio
-```
-
-## Architecture
-
-```mermaid
-flowchart LR
-    UI[Browser workspace] --> API[FastAPI upload and jobs API]
-    API --> DB[(SQLite job queue)]
-    DB --> Worker[Media worker]
-    Worker --> CV[OpenCV scene boundaries and motion]
-    Worker --> ASR[Whisper word timings]
-    Worker --> Audio[Librosa onset and tempo]
-    CV --> Evidence[Timed candidates]
-    ASR --> Evidence
-    Audio --> Evidence
-    Evidence --> Plan[LLM or local ranker]
-    Plan --> Rules[Validate source IDs and duration]
-    Rules --> Render[FFmpeg export]
-    Render --> Files[MP4, SRT, and JSON evidence]
-    Files --> UI
-```
-
-- **Multimodal evidence.** OpenCV finds visual cuts and measures motion. Whisper links speech to timestamps. Librosa estimates tempo from audio onsets, alongside per-second RMS energy and a waveform for the source timeline. [Faster Whisper](https://github.com/SYSTRAN/faster-whisper) · [Librosa beat tracking](https://librosa.org/doc/latest/generated/librosa.beat.beat_track.html)
-- **Controlled LLM decisions.** The model reviews a draft ranked from source evidence, then chooses supplied candidate IDs and a track from a fixed catalog. Validation rejects unknown or duplicate IDs, source overlaps, invalid music selections, and out-of-budget cuts. The renderer preserves source chronology and remaps transcribed speech to the output timeline independently of the LLM.
-- **Reproducible rendering.** FFmpeg cuts and assembles the source, center-crops for landscape, portrait, or square output, burns in captions, and lowers music under narration. A small procedural music catalog ships with the renderer.
-- **Evidence and observability.** The workspace shows processing stages, source scenes, transcript, selected clips, and model or fallback provenance. The job record holds stage times. Downloadable artifacts preserve source and output timestamps and evidence IDs. A restart requeues interrupted jobs.
-- **Local RAG.** SQLite stores three retrieval corpora: editing playbooks, transcript chunks for the current and earlier jobs, and successful completed-edit memories. Lexical retrieval works by default. An OpenAI-compatible `/embeddings` endpoint can optionally provide semantic ranking. Retrieved context is supplementary; the planner must still choose IDs and timestamps from direct source evidence.
-
-The LLM endpoint receives relevant transcript excerpts, scene timings, audio features, and the edit brief. Video, source audio, and thumbnails stay in the job directory. Use one server process per data directory. The workspace and artifacts are intended for local, single-user use. Browser preview depends on browser codec support, while FFmpeg handles rendering. Source tempo is an estimate and can be unreliable for speech-only audio.
-
-RAG is configured in the environment:
+### RAG retrieval
 
 ```dotenv
 CUTLINE_RAG_ENABLED=true
@@ -78,21 +70,129 @@ CUTLINE_RAG_EMBEDDINGS=false
 # CUTLINE_RAG_EMBEDDING_MODEL=text-embedding-model
 ```
 
-The RAG store is written to `jobs.sqlite3` and `rag.sqlite3` under `CUTLINE_DATA_DIR`. Playbooks are initialized automatically. Transcript chunks and completed edit plans are indexed as jobs run. Set `CUTLINE_RAG_ENABLED=false` to disable retrieval; setting `CUTLINE_RAG_EMBEDDINGS=true` requires the configured LLM base URL to expose an embeddings endpoint.
+### Agentic AI scopes
+
+```dotenv
+CUTLINE_AGENTIC_ENABLED=false
+CUTLINE_AGENTIC_MODE=mvp
+CUTLINE_AGENTIC_MAX_ITERATIONS=2
+```
+
+Mode semantics:
+- mvp: lower-cost retry loop with planner + critic
+- v1: richer loop that adds retrieval guidance and critic feedback injection
+
+Suggested defaults:
+- mvp: 2 iterations
+- v1: 4 iterations
+
+## Agentic Workflow
+
+```mermaid
+flowchart LR
+        Input[Upload or Sample] --> Analyze[Multimodal Analysis]
+        Analyze --> Retriever[Retriever Agent v1]
+        Analyze --> Planner[Planner Agent]
+        Retriever --> Planner
+        Planner --> Critic[Critic Agent]
+        Critic -->|Pass| Render[FFmpeg Render]
+        Critic -->|Retry| Planner
+        Render --> Artifacts[edit.mp4 captions.srt plan.json analysis.json agentic-report.json]
+```
+
+Quality signals used by the critic:
+- Duration fit to requested target
+- Speech coverage over detected transcript units
+- Scene diversity across selected clips
+- Caption density when speech exists
+
+The selected best attempt is persisted in the report trace.
+
+## Architecture
+
+```mermaid
+flowchart LR
+        UI[Browser Workspace] --> API[FastAPI API]
+        API --> DB[(jobs.sqlite3)]
+        DB --> Worker[Background Worker]
+        Worker --> CV[OpenCV Scene Detection]
+        Worker --> Audio[Librosa Audio Features]
+        Worker --> ASR[Whisper Transcription]
+        CV --> Evidence[Candidate Evidence]
+        Audio --> Evidence
+        ASR --> Evidence
+        Evidence --> Plan[Local Planner or LLM Planner]
+        Evidence --> Agent[Agentic Orchestrator]
+        Agent --> Plan
+        Plan --> Validate[Plan Validation]
+        Validate --> Render[FFmpeg Render]
+        Render --> Files[Artifacts + Metrics]
+        Files --> UI
+```
+
+## API Highlights
+
+- GET /api/status
+    - ffmpeg availability
+    - planner mode/model
+    - agentic enabled/mode/max iterations
+- POST /api/jobs
+    - upload + options or sample mode
+- GET /api/jobs/{id}
+    - status, stage, error, metrics
+- GET /api/jobs/{id}/files/{name}
+    - edit.mp4
+    - captions.srt
+    - plan.json
+    - analysis.json
+    - agentic-report.json (when agentic mode runs)
+
+## Repository Layout
+
+- cutline/analysis.py: multimodal feature extraction
+- cutline/planner.py: deterministic and LLM planning logic
+- cutline/agent.py: agentic orchestrator (mvp + v1)
+- cutline/rag.py: local retrieval and optional embeddings
+- cutline/render.py: ffmpeg assembly and subtitle burn-in
+- cutline/jobs.py: queue + worker lifecycle
+- cutline/api.py: FastAPI endpoints
+- tests/: unit, pipeline, browser, and orchestrator tests
 
 ## Verification
+
+Run all baseline checks:
 
 ```sh
 uv run --frozen ruff check .
 uv run --frozen ruff format --check .
-uv run --frozen pytest -q
+uv run --frozen pytest -q --cov=cutline --cov-report=term-missing --cov-fail-under=85
 uv run --frozen python -m evals.run
+```
+
+Optional extended checks:
+
+```sh
 uv run --frozen playwright install chromium
 uv run --frozen --extra whisper pytest -q -m 'browser or whisper'
 uv run --frozen --extra whisper pytest -q -m llm
 uv run --frozen python -m evals.run --llm
 ```
 
-The last two commands require a configured model endpoint. The [evaluation fixtures](evals/cases.json) cover pauses in an interview, silent sports footage, and instructions embedded inside transcript text. The checks measure recall of labeled scenes, duration coverage, grounded captions, and valid cut selection. These fixtures cover regressions in the planner. [Verification results](docs/verification.md)
+## CI and PR Gating
 
-The demo uses generated stills assembled into a narrated video. [Sample asset provenance](docs/demo-assets.md)
+GitHub Actions runs lint, tests, coverage gate, and eval checks on pull requests.
+Configure branch protection in GitHub and require the required-checks status to enforce merge only after passing CI.
+
+## Container
+
+```sh
+docker build -t cutline-studio .
+docker run --rm -p 127.0.0.1:8765:8000 -v cutline-data:/app/.cutline cutline-studio
+```
+
+## Notes
+
+- Browser playback depends on local codec support.
+- Whisper model download occurs on first transcription run.
+- Semantic RAG needs an OpenAI-compatible embeddings endpoint.
+- Agentic mode improves robustness but can increase latency and token cost.
