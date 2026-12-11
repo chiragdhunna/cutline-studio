@@ -2,13 +2,21 @@ name: Cutline CI
 
 on:
   push:
+    branches:
+      - main
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  verify:
+  required-checks:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -16,7 +24,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: uv sync --frozen --python 3.12
       - run: uv run --frozen ruff check . && uv run --frozen ruff format --check .
-      - run: uv run --frozen pytest -q
+      - run: uv run --frozen pytest -q --cov=cutline --cov-report=term-missing --cov-fail-under=85
       - run: uv run --frozen python -m evals.run
       - run: uv run --frozen playwright install --with-deps chromium
       - run: uv run --frozen pytest -q -m browser
