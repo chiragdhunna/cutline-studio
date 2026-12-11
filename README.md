@@ -66,8 +66,19 @@ flowchart LR
 - **Controlled LLM decisions.** The model reviews a draft ranked from source evidence, then chooses supplied candidate IDs and a track from a fixed catalog. Validation rejects unknown or duplicate IDs, source overlaps, invalid music selections, and out-of-budget cuts. The renderer preserves source chronology and remaps transcribed speech to the output timeline independently of the LLM.
 - **Reproducible rendering.** FFmpeg cuts and assembles the source, center-crops for landscape, portrait, or square output, burns in captions, and lowers music under narration. A small procedural music catalog ships with the renderer.
 - **Evidence and observability.** The workspace shows processing stages, source scenes, transcript, selected clips, and model or fallback provenance. The job record holds stage times. Downloadable artifacts preserve source and output timestamps and evidence IDs. A restart requeues interrupted jobs.
+- **Local RAG.** SQLite stores three retrieval corpora: editing playbooks, transcript chunks for the current and earlier jobs, and successful completed-edit memories. Lexical retrieval works by default. An OpenAI-compatible `/embeddings` endpoint can optionally provide semantic ranking. Retrieved context is supplementary; the planner must still choose IDs and timestamps from direct source evidence.
 
 The LLM endpoint receives relevant transcript excerpts, scene timings, audio features, and the edit brief. Video, source audio, and thumbnails stay in the job directory. Use one server process per data directory. The workspace and artifacts are intended for local, single-user use. Browser preview depends on browser codec support, while FFmpeg handles rendering. Source tempo is an estimate and can be unreliable for speech-only audio.
+
+RAG is configured in the environment:
+
+```dotenv
+CUTLINE_RAG_ENABLED=true
+CUTLINE_RAG_EMBEDDINGS=false
+# CUTLINE_RAG_EMBEDDING_MODEL=text-embedding-model
+```
+
+The RAG store is written to `jobs.sqlite3` and `rag.sqlite3` under `CUTLINE_DATA_DIR`. Playbooks are initialized automatically. Transcript chunks and completed edit plans are indexed as jobs run. Set `CUTLINE_RAG_ENABLED=false` to disable retrieval; setting `CUTLINE_RAG_EMBEDDINGS=true` requires the configured LLM base URL to expose an embeddings endpoint.
 
 ## Verification
 
