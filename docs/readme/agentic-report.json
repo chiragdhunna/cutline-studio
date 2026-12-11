@@ -1,0 +1,42 @@
+{
+  "enabled": true,
+  "mode": "v1",
+  "max_iterations": 4,
+  "threshold": 0.74,
+  "context_items": 3,
+  "attempts": [
+    {
+      "iteration": 1,
+      "mode": "v1",
+      "roles": [
+        "retriever-agent",
+        "planner-agent",
+        "critic-agent"
+      ],
+      "tone_variant": "energetic",
+      "planner": "llm",
+      "model": "qwen2.5-1.5b",
+      "fallback_reason": null,
+      "quality": {
+        "overall": 0.873,
+        "duration_fit": 0.9422,
+        "speech_coverage": 0.5,
+        "scene_diversity": 1.0,
+        "caption_ratio": 1.0
+      },
+      "passed": true,
+      "critic_feedback": [
+        "Increase coverage of complete spoken moments."
+      ]
+    }
+  ],
+  "selected_iteration": 1,
+  "final_quality": {
+    "overall": 0.873,
+    "duration_fit": 0.9422,
+    "speech_coverage": 0.5,
+    "scene_diversity": 1.0,
+    "caption_ratio": 1.0
+  },
+  "final_passed": true
+}
