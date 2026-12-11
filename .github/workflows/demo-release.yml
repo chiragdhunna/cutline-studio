@@ -1,0 +1,27 @@
+name: Publish demo videos
+
+on:
+  push:
+    tags:
+      - 'demo-v[0-9]*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Upload the source and edited MP4s
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            'docs/readme/alpine-descent-edit.mp4#Climbing Silence (finished edit, 14.1 seconds)' \
+            'cutline/static/demo/alpine-descent.mp4#Alpine Descent (raw source, 28 seconds)' \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
+            --title 'Cutline Studio demo videos' \
+            --notes 'Download the finished square edit or the original narrated footage from Assets below.'

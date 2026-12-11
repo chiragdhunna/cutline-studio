@@ -10,22 +10,24 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start"><strong>Quick start</strong></a> · <a href="#demo-gallery">Watch the demo</a> · <a href="#how-it-works">Architecture</a> · <a href="#configure-the-planner">Configure AI</a> · <a href="#development-and-testing">Run tests</a>
+  <a href="#quick-start"><strong>Quick start</strong></a> · <a href="#demo-gallery">Demo &amp; downloads</a> · <a href="#how-it-works">How it works</a> · <a href="#configure-the-planner">Configure AI</a> · <a href="#development-and-testing">Run tests</a>
 </p>
 
 ![Cutline Studio with the Alpine Descent preview, detected scenes, waveform, and edit controls](docs/studio.png)
 
 ## Demo gallery
 
-**Alpine Descent** pairs a 28-second narrated source with **Climbing Silence**, a 14.1-second square cut. The footage was uploaded with the Energetic brief to exercise Whisper transcription, Qwen planning with local retrieval, the V1 critic, and FFmpeg export.
-
 <p align="center">
-  <a href="docs/readme/alpine-descent-edit.mp4?raw=true"><img src="docs/readme/export-preview.gif" width="328" alt="Animated preview of the generated square edit, showing a cyclist on a mountain road with burned-in captions"></a>
+  <a href="https://github.com/chiragdhunna/cutline-studio/releases/download/demo-v1/alpine-descent-edit.mp4"><img src="docs/readme/export-preview.gif" width="320" alt="Animated preview of Climbing Silence, a captioned edit of a cyclist on a mountain road"></a><br>
+  <strong>Climbing Silence</strong><br>
+  14.1 seconds · 720 × 720 · Captions and music
 </p>
 
 <p align="center">
-  <a href="docs/readme/alpine-descent-edit.mp4?raw=true"><strong>Open the finished MP4</strong></a> · <a href="cutline/static/demo/alpine-descent.mp4?raw=true">See the source clip</a> · <a href="docs/readme/edit-plan.json">Inspect the edit plan</a> · <a href="docs/readme/agentic-report.json">Read the V1 report</a>
+  <a href="https://github.com/chiragdhunna/cutline-studio/releases/download/demo-v1/alpine-descent-edit.mp4"><strong>↓ Download finished edit</strong></a> · <a href="https://github.com/chiragdhunna/cutline-studio/releases/download/demo-v1/alpine-descent.mp4">↓ Download raw footage</a> · <a href="https://github.com/chiragdhunna/cutline-studio/releases/tag/demo-v1">GitHub Release</a>
 </p>
+
+The 28-second **Alpine Descent** source went through Whisper transcription, local Qwen planning with retrieval, the V1 critic, and FFmpeg export. [Edit plan](docs/readme/edit-plan.json) · [V1 report](docs/readme/agentic-report.json)
 
 ## Quick start
 
@@ -70,30 +72,27 @@ Use the source timeline to seek between detected scenes. After a job completes, 
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[Browser or API] --> B[(SQLite job queue)]
-    B --> C[Media worker]
-    C --> D[OpenCV scenes · Librosa audio · Whisper speech]
-    D --> E[Timestamped cut candidates]
-    F[(Local retrieval index)] -. Context .-> G[Local ranker or LLM planner]
-    E --> G
-    G --> H[Validate cut IDs and timing]
-    H --> I{Agent enabled?}
-    I -->|Yes| J[Score plan]
-    J -. Retry within budget .-> G
-    I -->|No| K[FFmpeg render]
-    J -->|Select attempt| K
-    K --> L[MP4, captions, and evidence]
-    L -. Completed-edit memory .-> F
-```
+### From upload to export
+
+[![Pipeline diagram showing job intake, the SQLite queue, scene, audio, and speech evidence, candidate building, planning, FFmpeg, and the downloadable artifacts](docs/readme/editing-pipeline.svg)](docs/readme/editing-pipeline.svg)
+
+The worker records job progress in SQLite and requeues interrupted jobs at startup. Completed edit summaries go into the local retrieval index, and the browser review uses the same evidence files that the API serves. [Original workflow sketch](docs/input-workflow.svg)
+
+### Inside the planner
+
+[![Planner diagram showing the local draft, optional retrieval and LLM, fallback, timeline validation, and the critic retry loop](docs/readme/planner-decisions.svg)](docs/readme/planner-decisions.svg)
+
+Solid arrows trace the primary route. Dotted arrows show model context, fallback, and retries. In V1 mode, retrieved context can guide the model, and critic feedback can guide the next attempt. [Planning configuration](#configure-the-planner)
+
+<details>
+<summary>Read the text walkthrough</summary>
 
 1. **Analyze.** OpenCV samples frames for scene boundaries and motion. Librosa estimates tempo from audio onsets, and the pipeline measures waveform peaks and energy. Whisper supplies timed speech and word boundaries for uploads. Tempo is an estimate and is less reliable with speech alone.
 2. **Build a draft.** Cutline builds source-timed candidates with scene IDs, speech IDs, motion, and energy. A deterministic ranker creates the first draft from the edit brief and these signals.
 3. **Constrain the model.** When configured, the LLM reviews the draft and picks from known candidate and music IDs. Validation checks eligible IDs, uniqueness, duration, and overlap. Cutline restores source chronology and uses the local draft if the model is unavailable or returns an invalid plan.
 4. **Render the edit.** Captions come from the source transcript and are remapped to the output timeline. FFmpeg joins the selected ranges, center-crops to the output size, applies optional subtitles, and ducks the music bed under the source audio.
 
-The FastAPI worker records jobs in SQLite and requeues interrupted jobs at startup. The same evidence files back the browser review and the downloadable artifacts. [Original workflow diagram](docs/input-workflow.svg)
+</details>
 
 ## Configure the planner
 

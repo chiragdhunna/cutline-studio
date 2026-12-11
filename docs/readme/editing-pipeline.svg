@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 946" role="img" aria-labelledby="title desc">
+  <title id="title">From footage to finished edit</title>
+  <desc id="desc">A browser or API submits media and an edit brief. FastAPI stores the job in SQLite. The worker probes the media and extracts scenes, audio, and timed speech. The planner builds and validates a cut. FFmpeg renders it, and the workspace exposes the video, captions, and evidence.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 8 5 1 9" fill="none" stroke="#9a4c36" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, 'Segoe UI', sans-serif; fill: #29221f }
+      .eyebrow { fill: #9e3f28; font-size: 17px; font-weight: 750; letter-spacing: 2.1px }
+      .title { font-size: 43px; font-weight: 750; letter-spacing: -1.7px }
+      .section { font-size: 25px; font-weight: 730; letter-spacing: -.35px }
+      .card-title { font-size: 24px; font-weight: 700; letter-spacing: -.3px }
+      .body { font-size: 19px; fill: #5f5149 }
+      .small { font-size: 18px; fill: #5f5149 }
+      .accent { fill: #9e3f28; font-weight: 700 }
+      .mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 17px; fill: #4b6050 }
+      .panel { fill: #fffdfa; stroke: #e3d7ce; stroke-width: 1.6 }
+      .evidence { fill: #f6ede3; stroke: #e3d0bf; stroke-width: 1.6 }
+      .result { fill: #eff5ed; stroke: #bdcfbb; stroke-width: 1.6 }
+      .flow { fill: none; stroke: #9a4c36; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow) }
+      .separator { stroke: #e5dbd2; stroke-width: 1.5 }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="998" height="944" rx="28" fill="#faf6f0" stroke="#e7dbd0" stroke-width="2"/>
+  <text class="eyebrow" x="49" y="56">SYSTEM OVERVIEW</text>
+  <text class="title" x="47" y="104">From footage to finished edit</text>
+  <line class="separator" x1="48" y1="130" x2="952" y2="130"/>
+
+  <path class="flow" d="M473 209 H521"/>
+  <path class="flow" d="M738 257 V278 H500 V302"/>
+  <path class="flow" d="M500 519 V552"/>
+  <path class="flow" d="M500 642 V675"/>
+  <path class="flow" d="M500 766 V791 H260 V813"/>
+  <path class="flow" d="M473 862 H521"/>
+
+  <g>
+    <rect class="panel" x="48" y="159" width="424" height="98" rx="16"/>
+    <text class="card-title" x="71" y="194">Submit a job</text>
+    <text class="body" x="71" y="224">Upload or sample, plus an edit brief</text>
+    <rect class="panel" x="528" y="159" width="424" height="98" rx="16"/>
+    <text class="card-title" x="551" y="194">FastAPI → SQLite queue</text>
+    <text class="body" x="551" y="224">One worker claims each queued job</text>
+  </g>
+
+  <g>
+    <rect class="evidence" x="48" y="310" width="904" height="209" rx="18"/>
+    <text class="section" x="71" y="349">Extract source evidence</text>
+    <text class="body" x="71" y="378">FFprobe checks the video stream and input limits before analysis.</text>
+
+    <rect class="panel" x="71" y="397" width="274" height="98" rx="13"/>
+    <text class="card-title" x="87" y="430">Scenes</text>
+    <text class="small" x="87" y="457"><tspan class="accent">OpenCV</tspan> · boundaries,</text>
+    <text class="small" x="87" y="479">motion and thumbnails</text>
+
+    <rect class="panel" x="363" y="397" width="274" height="98" rx="13"/>
+    <text class="card-title" x="379" y="430">Audio</text>
+    <text class="small" x="379" y="457"><tspan class="accent">Librosa</tspan> · tempo, waveform</text>
+    <text class="small" x="379" y="479">and per-second energy</text>
+
+    <rect class="panel" x="655" y="397" width="274" height="98" rx="13"/>
+    <text class="card-title" x="671" y="430">Speech</text>
+    <text class="small" x="671" y="457"><tspan class="accent">Whisper</tspan> · transcript</text>
+    <text class="small" x="671" y="479">and word timestamps</text>
+  </g>
+
+  <g>
+    <rect class="panel" x="48" y="559" width="904" height="83" rx="15"/>
+    <text class="card-title" x="71" y="592">Build timed cut candidates</text>
+    <text class="body" x="71" y="620">Combine source ranges with scene IDs, speech IDs, motion and audio energy.</text>
+  </g>
+
+  <g>
+    <rect class="evidence" x="48" y="682" width="904" height="84" rx="15"/>
+    <text class="card-title" x="71" y="715">Plan and validate the edit</text>
+    <text class="body" x="71" y="743">Rank a local draft, optionally refine it with an LLM, and preserve source chronology.</text>
+  </g>
+
+  <g>
+    <rect class="panel" x="48" y="819" width="424" height="101" rx="16"/>
+    <text class="card-title" x="71" y="852">Render with FFmpeg</text>
+    <text class="body" x="71" y="881">Join clips, crop, burn in captions,</text>
+    <text class="body" x="71" y="905">and lower the music under speech.</text>
+    <rect class="result" x="528" y="819" width="424" height="101" rx="16"/>
+    <text class="card-title" x="551" y="852">Review and download</text>
+    <text class="body" x="551" y="881">Timeline, transcript and artifacts</text>
+    <text class="mono" x="551" y="905">MP4 · SRT · plan and analysis JSON</text>
+  </g>
+</svg>

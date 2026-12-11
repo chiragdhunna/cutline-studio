@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1055" role="img" aria-labelledby="title desc">
+  <title id="title">Inside the Cutline planner</title>
+  <desc id="desc">Timed candidates are ranked into a local draft. An optional model receives that draft and optional SQLite retrieval context. An invalid or unavailable model falls back to the draft. Validation turns the selected source ranges into a timeline. Single-pass mode renders it immediately. Agent mode scores it, retries while the budget allows, and renders the first passing or highest-scoring valid attempt.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 8 5 1 9" fill="none" stroke="#9a4c36" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="optional-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 8 5 1 9" fill="none" stroke="#71558d" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, 'Segoe UI', sans-serif; fill: #29221f }
+      .eyebrow { fill: #9e3f28; font-size: 17px; font-weight: 750; letter-spacing: 2.1px }
+      .title { font-size: 43px; font-weight: 750; letter-spacing: -1.7px }
+      .card-title { font-size: 24px; font-weight: 700; letter-spacing: -.3px }
+      .body { font-size: 19px; fill: #5f5149 }
+      .small { font-size: 17px; fill: #634b7b; font-weight: 650 }
+      .panel { fill: #fffdfa; stroke: #e3d7ce; stroke-width: 1.6 }
+      .evidence { fill: #f6ede3; stroke: #e3d0bf; stroke-width: 1.6 }
+      .optional { fill: #f5eff9; stroke: #d8c8e4; stroke-width: 1.6 }
+      .result { fill: #eff5ed; stroke: #bdcfbb; stroke-width: 1.6 }
+      .flow, .branch { fill: none; stroke: #9a4c36; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+      .flow { marker-end: url(#arrow) }
+      .dotted { fill: none; stroke: #71558d; stroke-width: 2; stroke-dasharray: 5 5; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#optional-arrow) }
+      .separator { stroke: #e5dbd2; stroke-width: 1.5 }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="998" height="1053" rx="28" fill="#faf6f0" stroke="#e7dbd0" stroke-width="2"/>
+  <text class="eyebrow" x="49" y="56">PLANNING AND REVIEW</text>
+  <text class="title" x="47" y="104">Inside the planner</text>
+  <line class="separator" x1="48" y1="130" x2="952" y2="130"/>
+
+  <path class="branch" d="M500 249 V273"/>
+  <path class="flow" d="M500 273 H250 V437"/>
+  <path class="dotted" d="M500 273 H522 V468 H541"/>
+  <path class="dotted" d="M750 399 V437"/>
+  <path class="dotted" d="M548 526 H459"/>
+  <text class="small" x="500" y="510" text-anchor="middle">Fallback</text>
+  <path class="branch" d="M250 558 V594 H750 V558"/>
+  <path class="flow" d="M500 594 V626"/>
+  <path class="branch" d="M500 727 V750"/>
+  <path class="flow" d="M500 750 H250 V773"/>
+  <path class="flow" d="M500 750 H750 V773"/>
+  <path class="dotted" d="M952 830 H976 V203 H958"/>
+  <path class="branch" d="M250 886 V914 H750 V886"/>
+  <path class="flow" d="M500 914 V940"/>
+
+  <g>
+    <rect class="evidence" x="48" y="159" width="904" height="90" rx="16"/>
+    <text class="card-title" x="71" y="195">Rank the timed candidates</text>
+    <text class="body" x="71" y="225">Score source evidence against the edit brief to build a deterministic draft.</text>
+  </g>
+
+  <g>
+    <rect class="optional" x="548" y="292" width="404" height="107" rx="15"/>
+    <text class="card-title" x="570" y="325">Optional SQLite retrieval</text>
+    <text class="body" x="570" y="353">Playbooks, transcripts and edit memory</text>
+    <text class="body" x="570" y="379">Lexical search and optional embeddings</text>
+  </g>
+
+  <g>
+    <rect class="panel" x="48" y="444" width="404" height="114" rx="16"/>
+    <text class="card-title" x="70" y="478">Local draft</text>
+    <text class="body" x="70" y="507">Default plan without a model</text>
+    <text class="body" x="70" y="534">Used if the model cannot supply a valid edit</text>
+    <rect class="optional" x="548" y="444" width="404" height="114" rx="16"/>
+    <text class="card-title" x="570" y="478">Structured LLM decision</text>
+    <text class="body" x="570" y="507">Refines the draft using eligible clips</text>
+    <text class="body" x="570" y="534">and music IDs from the supplied catalog</text>
+  </g>
+
+  <g>
+    <rect class="evidence" x="48" y="633" width="904" height="94" rx="16"/>
+    <text class="card-title" x="71" y="669">Validate the edit timeline</text>
+    <text class="body" x="71" y="700">Check IDs, duration and overlap. Order clips and remap captions to the output.</text>
+  </g>
+
+  <g>
+    <rect class="panel" x="48" y="780" width="404" height="106" rx="16"/>
+    <text class="card-title" x="70" y="814">Single pass</text>
+    <text class="body" x="70" y="845">With agent mode off, the validated</text>
+    <text class="body" x="70" y="871">plan goes directly to the renderer.</text>
+    <rect class="optional" x="548" y="780" width="404" height="106" rx="16"/>
+    <text class="card-title" x="570" y="814">Critic · MVP or V1</text>
+    <text class="body" x="570" y="845">Scores timing, speech, scenes and captions</text>
+    <text class="small" x="570" y="871">Retry below threshold while budget remains</text>
+  </g>
+
+  <g>
+    <rect class="result" x="48" y="947" width="904" height="82" rx="15"/>
+    <text class="card-title" x="71" y="980">Render the chosen valid plan</text>
+    <text class="body" x="71" y="1008">Agent mode picks the first passing attempt or the best valid score in budget.</text>
+  </g>
+</svg>
