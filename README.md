@@ -5,6 +5,7 @@ Cutline Studio is an evidence-grounded AI video editing workspace that turns raw
 ![Cutline Studio showing the sample preview, source timeline and edit settings](docs/studio.png)
 
 The repository includes:
+
 - A browser workspace for uploads, review, and artifact download
 - A FastAPI backend with SQLite-backed job orchestration
 - Multimodal analysis (visual cuts, audio dynamics, speech)
@@ -15,22 +16,26 @@ The repository includes:
 ## Core Capabilities
 
 1. Multimodal evidence pipeline
+
 - OpenCV scene boundaries and motion estimates
 - Librosa tempo and waveform/energy analysis
 - Whisper-based speech + word timestamps (optional extra)
 
 2. Controlled planning
+
 - Local deterministic planner by default
 - LLM planning through OpenAI-compatible chat completions
 - Strict output validation (IDs, duration budget, overlap checks)
 
 3. Agentic AI orchestration (new)
+
 - MVP scope: planner + critic retry loop
 - v1 scope: retriever + planner + critic loop with guidance feedback
 - Attempt tracing with quality metrics and selected iteration
 - Downloadable agent report artifact: agentic-report.json
 
 4. RAG and memory
+
 - Playbook corpus, transcript chunks, and completed edit memory
 - Lexical retrieval by default
 - Optional semantic reranking with /embeddings
@@ -79,10 +84,12 @@ CUTLINE_AGENTIC_MAX_ITERATIONS=2
 ```
 
 Mode semantics:
+
 - mvp: lower-cost retry loop with planner + critic
 - v1: richer loop that adds retrieval guidance and critic feedback injection
 
 Suggested defaults:
+
 - mvp: 2 iterations
 - v1: 4 iterations
 
@@ -101,6 +108,7 @@ flowchart LR
 ```
 
 Quality signals used by the critic:
+
 - Duration fit to requested target
 - Speech coverage over detected transcript units
 - Scene diversity across selected clips
@@ -133,19 +141,19 @@ flowchart LR
 ## API Highlights
 
 - GET /api/status
-    - ffmpeg availability
-    - planner mode/model
-    - agentic enabled/mode/max iterations
+  - ffmpeg availability
+  - planner mode/model
+  - agentic enabled/mode/max iterations
 - POST /api/jobs
-    - upload + options or sample mode
+  - upload + options or sample mode
 - GET /api/jobs/{id}
-    - status, stage, error, metrics
+  - status, stage, error, metrics
 - GET /api/jobs/{id}/files/{name}
-    - edit.mp4
-    - captions.srt
-    - plan.json
-    - analysis.json
-    - agentic-report.json (when agentic mode runs)
+  - edit.mp4
+  - captions.srt
+  - plan.json
+  - analysis.json
+  - agentic-report.json (when agentic mode runs)
 
 ## Repository Layout
 
