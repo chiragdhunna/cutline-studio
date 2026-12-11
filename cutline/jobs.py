@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+from cutline.agent import AgenticOrchestrator
 from cutline.analysis import analyze
 from cutline.config import DEMO, Settings
 from cutline.media import MediaError
@@ -119,13 +120,28 @@ def run_job(
     progress("planning", 70)
     rag_store = RagStore(settings.data_dir, settings)
     rag_store.initialize()
-    plan = plan_edit(
-        analysis,
-        options,
-        settings,
-        rag_store=rag_store,
-        job_id=directory.name,
-    )
+    agent_report = {
+        "enabled": False,
+        "mode": None,
+        "attempts": [],
+    }
+    if settings.agentic_enabled:
+        orchestrator = AgenticOrchestrator(settings, rag_store=rag_store)
+        result = orchestrator.run(analysis, options, directory.name)
+        plan = result.plan
+        agent_report = result.report
+        (directory / "agentic-report.json").write_text(
+            json.dumps(agent_report, indent=2),
+            encoding="utf-8",
+        )
+    else:
+        plan = plan_edit(
+            analysis,
+            options,
+            settings,
+            rag_store=rag_store,
+            job_id=directory.name,
+        )
     (directory / "analysis.json").write_text(analysis.model_dump_json(indent=2), encoding="utf-8")
     (directory / "plan.json").write_text(plan.model_dump_json(indent=2), encoding="utf-8")
     progress("rendering", 85)
@@ -138,6 +154,13 @@ def run_job(
         "captions": len(plan.captions),
         "output_seconds": plan.duration,
         "transcription": analysis.transcription_source,
+        "agentic": {
+            "enabled": bool(agent_report.get("enabled")),
+            "mode": agent_report.get("mode"),
+            "attempts": len(agent_report.get("attempts", [])),
+            "final_passed": agent_report.get("final_passed"),
+            "final_quality": agent_report.get("final_quality", {}).get("overall"),
+        },
     }
 
 

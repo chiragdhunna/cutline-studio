@@ -25,6 +25,9 @@ class Settings:
     rag_enabled: bool = True
     rag_embeddings: bool = False
     rag_embedding_model: str = ""
+    agentic_enabled: bool = False
+    agentic_mode: str = "mvp"
+    agentic_max_iterations: int = 2
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -48,4 +51,20 @@ class Settings:
             rag_embeddings=os.getenv("CUTLINE_RAG_EMBEDDINGS", "false").lower()
             in {"1", "true", "yes"},
             rag_embedding_model=os.getenv("CUTLINE_RAG_EMBEDDING_MODEL", ""),
+            agentic_enabled=os.getenv("CUTLINE_AGENTIC_ENABLED", "false").lower()
+            in {"1", "true", "yes"},
+            agentic_mode=(
+                "v1" if os.getenv("CUTLINE_AGENTIC_MODE", "mvp").strip().lower() == "v1" else "mvp"
+            ),
+            agentic_max_iterations=max(
+                1,
+                int(
+                    os.getenv(
+                        "CUTLINE_AGENTIC_MAX_ITERATIONS",
+                        "4"
+                        if os.getenv("CUTLINE_AGENTIC_MODE", "mvp").strip().lower() == "v1"
+                        else "2",
+                    )
+                ),
+            ),
         )
